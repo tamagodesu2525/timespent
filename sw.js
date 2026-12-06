@@ -1,6 +1,6 @@
 // After the first load, the app starts without a network connection.
 // Bump VERSION whenever the app files change.
-const VERSION = "v10";
+const VERSION = "v11";
 const FILES = [
   "./",
   "index.html",

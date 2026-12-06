@@ -217,6 +217,37 @@ dialog input {
 .hold:nth-child(2) { box-shadow: 0 6px 24px rgba(232,137,74,0.18); }
 .hold:nth-child(2).on { box-shadow: 0 0 0 8px rgba(232,137,74,0.15), 0 6px 24px rgba(232,137,74,0.3); }
 
-/* Intro question */
-.intro-ja { font-size: clamp(17px, 4.9vw, 24px); font-weight: 400; line-height: 1.8; margin: 0; }
-.intro-en { font-size: 15px; color: var(--sub); line-height: 1.7; margin: 0 0 18px; letter-spacing: 0.02em; }
+
+/* Quote cards */
+.deck {
+  position: relative; width: min(86vw, 420px); height: min(58vh, 440px);
+  touch-action: pan-y; -webkit-user-select: none; user-select: none;
+}
+.qcard {
+  position: absolute; inset: 0; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: center; gap: 18px;
+  padding: 28px 24px; border-radius: 20px; background: #fff;
+  box-shadow: 0 10px 34px rgba(43,39,36,0.10);
+  transform: translateY(10px) scale(0.96); opacity: 0;
+  transition: transform 0.55s cubic-bezier(.2,.8,.2,1), opacity 0.45s;
+}
+.qcard.current { transform: none; opacity: 1; }
+.qcard.current + .qcard { opacity: 0.6; }
+.qcard:not(.current) > * { visibility: hidden; }
+.qcard.gone { transform: translateX(-115%) rotate(-7deg); opacity: 0; }
+.q-en { font-family: Georgia, "Times New Roman", serif; font-size: clamp(17px, 4.8vw, 21px);
+  line-height: 1.55; margin: 0; }
+.q-ja { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: clamp(14px, 3.9vw, 17px);
+  line-height: 1.8; margin: 0; color: #4a433e; }
+.q-src { font-size: 11px; letter-spacing: 0.06em; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+.qdots { display: flex; gap: 8px; }
+.qdots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.qdots i.on { background: var(--ink); }
+@media (orientation: landscape) {
+  #ceremony .step[data-step="intro"] { gap: 8px; }
+  .deck { width: min(72vw, 600px); height: min(70vh, 270px); }
+  .qcard { gap: 8px; padding: 14px 24px; }
+  .q-en { font-size: 16px; line-height: 1.45; }
+  .q-ja { font-size: 13px; line-height: 1.6; }
+  .q-src { margin-top: 2px; }
+}

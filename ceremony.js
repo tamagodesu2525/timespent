@@ -1,5 +1,5 @@
 // The Together ceremony:
-//   1. A question: are we ready to face the hard days together?
+//   1. Four quote cards, turned one at a time
 //   2. Partner says the vow in Japanese          → checked
 //   3. I say the vow in English                  → checked
 //   4. Both hold one circle each for 3 seconds   → the second clock starts now,
@@ -268,8 +268,35 @@ async function finishVow(vow, last, rehearsal, how) {
 }
 
 // ---- The whole ceremony ---------------------------------------------------
+// Quote cards, turned one at a time; the last one leads on to the vows
 function askReady() {
   showStep("intro");
+  const deck = $("deck");
+  const cards = [...deck.querySelectorAll(".qcard")];
+  const dots = $("qdots");
+  dots.innerHTML = cards.map(() => "<i></i>").join("");
+  let i = 0;
+  function show() {
+    cards.forEach((c, k) => {
+      c.classList.toggle("gone", k < i);
+      c.classList.toggle("current", k === i);
+      c.style.zIndex = String(cards.length - k);
+    });
+    [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i));
+    const last = i === cards.length - 1;
+    $("intro-yes").style.visibility = last ? "visible" : "hidden";
+    $("intro-hint").style.visibility = last ? "hidden" : "visible";
+  }
+  const go = (d) => { i = Math.max(0, Math.min(cards.length - 1, i + d)); show(); };
+  let x0 = null;
+  deck.onpointerdown = (e) => { x0 = e.clientX; };
+  deck.onpointerup = (e) => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0; x0 = null;
+    if (dx < -40) go(1); else if (dx > 40) go(-1); else if (Math.abs(dx) < 10) go(1);
+  };
+  deck.onpointercancel = () => { x0 = null; };
+  show();
   return new Promise((res) => ($("intro-yes").onclick = res));
 }
 
