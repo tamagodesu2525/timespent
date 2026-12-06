@@ -15,9 +15,14 @@ function loadDates() {
 function saveDates(dates) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(dates));
 }
-const hasSavedDates = () => localStorage.getItem(STORAGE_KEY) !== null;
 
-const pad = (n) => String(n).padStart(2, "0");
+// "YYYY-MM-DDTHH:MM:SS" in local time (same format as <input type="datetime-local">)
+function localStamp(d) {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` +
+    `T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function pad(n) { return String(n).padStart(2, "0"); }
 
 // Calendar difference in years / months / days
 function calendarDiff(from, to) {
@@ -38,10 +43,16 @@ function calendarDiff(from, to) {
 
 function render() {
   const dates = loadDates();
-  if (!dates.met || !dates.decided) return;
   const now = new Date();
   document.querySelectorAll(".clock").forEach((el) => {
-    const start = new Date(dates[el.dataset.key]);
+    const value = dates[el.dataset.key];
+    el.querySelector(".running").hidden = !value;
+    el.querySelector(".empty").hidden = !!value;
+    if (!value) {
+      el.querySelector(".label").textContent = el.dataset.past;
+      return;
+    }
+    const start = new Date(value);
     const future = start > now;
     const [a, b] = future ? [now, start] : [start, now];
     const totalSec = Math.floor((b - a) / 1000);
@@ -81,22 +92,24 @@ function openSettings() {
 document.getElementById("open-settings").addEventListener("click", openSettings);
 // Save on submit (synchronous), not on the dialog's later "close" event
 form.addEventListener("submit", (e) => {
-  if (e.submitter?.value === "save" && form.met.value && form.decided.value) {
+  if (e.submitter?.value === "save") {
     saveDates({ met: form.met.value, decided: form.decided.value });
-    showScreen();
     render();
   }
 });
+document.querySelector('[data-action="settings"]').addEventListener("click", openSettings);
 
-// First run: show a welcome screen with a Begin button; afterwards, the clocks.
-function showScreen() {
-  const ready = hasSavedDates();
-  document.getElementById("welcome").hidden = ready;
-  document.getElementById("clocks").hidden = !ready;
-  document.getElementById("open-settings").hidden = !ready;
-}
-document.getElementById("begin").addEventListener("click", openSettings);
-showScreen();
+// The Together button: the second clock starts from the moment it is pressed.
+const confirmDialog = document.getElementById("confirm");
+document.getElementById("together").addEventListener("click", () => confirmDialog.showModal());
+confirmDialog.querySelector("form").addEventListener("submit", (e) => {
+  if (e.submitter?.value === "start") {
+    saveDates({ ...loadDates(), decided: localStamp(new Date()) });
+    const clock = document.querySelector('.clock[data-key="decided"]');
+    render();
+    clock.classList.add("begin");
+  }
+});
 
 // Warn when opened outside the home-screen app (e.g. a Safari tab)
 const standalone =

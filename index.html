@@ -15,47 +15,62 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<section id="welcome" hidden>
-  <img src="icons/icon-192.png" alt="" width="96" height="96">
-  <h1>Our Time</h1>
-  <p>A quiet clock for the two of us.</p>
-  <button id="begin" class="primary">Begin</button>
-</section>
-
-<main id="clocks" hidden>
+<main id="clocks">
   <section class="clock" data-key="met"
            data-past="Since we met" data-future="Until we meet">
-    <p class="label"></p>
-    <p class="days"><span class="num">-</span><span class="unit">days</span></p>
-    <p class="hms">--:--:--</p>
-    <p class="ymd"></p>
+    <p class="label">Since we met</p>
+    <div class="running" hidden>
+      <p class="days"><span class="num">-</span><span class="unit">days</span></p>
+      <p class="hms">--:--:--</p>
+      <p class="ymd"></p>
+    </div>
+    <div class="empty" hidden>
+      <button class="link" data-action="settings">Set the day we met</button>
+    </div>
   </section>
   <div class="divider" aria-hidden="true"></div>
   <section class="clock" data-key="decided"
            data-past="Since we chose a life together" data-future="Until we choose a life together">
-    <p class="label"></p>
-    <p class="days"><span class="num">-</span><span class="unit">days</span></p>
-    <p class="hms">--:--:--</p>
-    <p class="ymd"></p>
+    <p class="label">Since we chose a life together</p>
+    <div class="running" hidden>
+      <p class="days"><span class="num">-</span><span class="unit">days</span></p>
+      <p class="hms">--:--:--</p>
+      <p class="ymd"></p>
+    </div>
+    <div class="empty" hidden>
+      <button id="together">Together</button>
+      <p class="hint">Press it the moment we choose a life together.</p>
+    </div>
   </section>
 </main>
 
-<button id="open-settings" aria-label="Settings" hidden>⚙︎</button>
+<button id="open-settings" aria-label="Settings">⚙︎</button>
 <p id="notice" hidden></p>
 
 <dialog id="settings">
   <form method="dialog" id="settings-form">
     <h2>Our dates</h2>
     <label>The day we met
-      <input type="datetime-local" name="met" required>
+      <input type="datetime-local" name="met" step="1">
     </label>
     <label>The day we chose a life together
-      <input type="datetime-local" name="decided" required>
+      <input type="datetime-local" name="decided" step="1">
     </label>
-    <p class="hint">Saved only on this device.</p>
+    <p class="hint">Leave the second one empty to bring back the Together button. Saved only on this device.</p>
     <div class="actions">
       <button value="cancel" formnovalidate>Cancel</button>
       <button value="save" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm">
+  <form method="dialog">
+    <h2>Start our time together?</h2>
+    <p class="hint">The clock begins from this very moment.</p>
+    <div class="actions">
+      <button value="cancel">Not yet</button>
+      <button value="start" class="primary">Start</button>
     </div>
   </form>
 </dialog>
