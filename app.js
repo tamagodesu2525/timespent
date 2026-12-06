@@ -24,23 +24,6 @@ function localStamp(d) {
 
 function pad(n) { return String(n).padStart(2, "0"); }
 
-// Calendar difference in years / months / days
-function calendarDiff(from, to) {
-  let y = to.getFullYear() - from.getFullYear();
-  let m = to.getMonth() - from.getMonth();
-  let d = to.getDate() - from.getDate();
-  const timeBefore =
-    to.getHours() * 3600 + to.getMinutes() * 60 + to.getSeconds() <
-    from.getHours() * 3600 + from.getMinutes() * 60 + from.getSeconds();
-  if (timeBefore) d -= 1;
-  if (d < 0) {
-    m -= 1;
-    d += new Date(to.getFullYear(), to.getMonth(), 0).getDate();
-  }
-  if (m < 0) { y -= 1; m += 12; }
-  return { y, m, d };
-}
-
 function render() {
   const dates = loadDates();
   const now = new Date();
@@ -52,21 +35,12 @@ function render() {
       el.querySelector(".label").textContent = el.dataset.past;
       return;
     }
-    const start = new Date(value);
-    const future = start > now;
-    const [a, b] = future ? [now, start] : [start, now];
-    const totalSec = Math.floor((b - a) / 1000);
-    const days = Math.floor(totalSec / 86400);
-    const rest = totalSec % 86400;
-    el.querySelector(".label").textContent = future ? el.dataset.future : el.dataset.past;
-    el.querySelector(".num").textContent = days.toLocaleString("en-US");
-    el.querySelector(".unit").textContent = days === 1 ? "day" : "days";
-    el.querySelector(".hms").textContent =
-      `${pad(Math.floor(rest / 3600))}:${pad(Math.floor((rest % 3600) / 60))}:${pad(rest % 60)}`;
-    const { y, m, d } = calendarDiff(a, b);
-    const unit = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
-    el.querySelector(".ymd").textContent =
-      [y && unit(y, "year"), (y || m) && unit(m, "month"), unit(d, "day")].filter(Boolean).join(" ");
+    const e = TimeCalc.elapsed(new Date(value), now);
+    el.querySelector(".label").textContent = e.future ? el.dataset.future : el.dataset.past;
+    el.querySelector(".num").textContent = e.days.toLocaleString("en-US");
+    el.querySelector(".unit").textContent = e.days === 1 ? "day" : "days";
+    el.querySelector(".hms").textContent = `${pad(e.h)}:${pad(e.m)}:${pad(e.s)}`;
+    el.querySelector(".ymd").textContent = TimeCalc.ymdText(e);
   });
 }
 

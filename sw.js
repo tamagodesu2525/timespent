@@ -1,10 +1,11 @@
 // After the first load, the app starts without a network connection.
 // Bump VERSION whenever the app files change.
-const VERSION = "v4";
+const VERSION = "v6";
 const FILES = [
   "./",
   "index.html",
   "style.css",
+  "time.js",
   "app.js",
   "manifest.webmanifest",
   "icons/icon-180.png",
