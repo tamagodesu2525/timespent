@@ -207,3 +207,8 @@ dialog input {
 #vow-section h2 { font-size: 15px; }
 .vow-row p { font-size: 12px; color: var(--sub); margin: 8px 0 4px; }
 .vow-row audio { width: 100%; }
+
+/* One circle in orange */
+.hold:nth-child(2) .ring { stroke: #e8894a; }
+.hold:nth-child(2) { box-shadow: 0 6px 24px rgba(232,137,74,0.18); }
+.hold:nth-child(2).on { box-shadow: 0 0 0 8px rgba(232,137,74,0.15), 0 6px 24px rgba(232,137,74,0.3); }
