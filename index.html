@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ふたりの時間">
+<meta name="theme-color" content="#faf8f5">
+<title>ふたりの時間</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="clocks">
+  <section class="clock" data-key="met">
+    <p class="label">出会ってから</p>
+    <p class="days"><span class="num">-</span><span class="unit">日</span></p>
+    <p class="hms">--:--:--</p>
+    <p class="ymd"></p>
+  </section>
+  <div class="divider" aria-hidden="true"></div>
+  <section class="clock" data-key="decided">
+    <p class="label">二人で生きていくと決めてから</p>
+    <p class="days"><span class="num">-</span><span class="unit">日</span></p>
+    <p class="hms">--:--:--</p>
+    <p class="ymd"></p>
+  </section>
+</main>
+
+<button id="open-settings" aria-label="設定">⚙︎</button>
+<p id="notice" hidden></p>
+
+<dialog id="settings">
+  <form method="dialog" id="settings-form">
+    <h2>記念日の設定</h2>
+    <label>出会った日時
+      <input type="datetime-local" name="met" required>
+    </label>
+    <label>二人で生きていくと決めた日時
+      <input type="datetime-local" name="decided" required>
+    </label>
+    <p class="hint">この端末の中にだけ保存されます。</p>
+    <div class="actions">
+      <button value="cancel" formnovalidate>キャンセル</button>
+      <button value="save" class="primary">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+:root {
+  --bg: #faf8f5;
+  --ink: #2b2724;
+  --sub: #8a817a;
+  --line: #e4ded7;
+  --accent: #b5838d;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#clocks {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4vh;
+  padding: max(env(safe-area-inset-top), 24px) 24px max(env(safe-area-inset-bottom), 24px);
+}
+.clock { text-align: center; }
+.clock p { margin: 0; }
+.label {
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  color: var(--sub);
+  margin-bottom: 10px !important;
+}
+.days { line-height: 1; }
+.days .num {
+  font-size: clamp(56px, 18vw, 120px);
+  font-weight: 200;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.days .unit { font-size: 18px; color: var(--sub); margin-left: 6px; }
+.hms {
+  font-size: clamp(22px, 7vw, 40px);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  margin-top: 8px !important;
+}
+.ymd { font-size: 13px; color: var(--sub); margin-top: 8px !important; min-height: 1em; }
+.clock.future .label::after { content: "（まで）"; }
+.divider { width: 40px; height: 1px; background: var(--accent); opacity: 0.6; }
+
+#open-settings {
+  position: fixed;
+  right: 16px;
+  bottom: max(env(safe-area-inset-bottom), 16px);
+  width: 40px; height: 40px;
+  border: none; background: transparent;
+  font-size: 20px; color: var(--line);
+}
+#notice {
+  position: fixed; left: 0; right: 0; top: max(env(safe-area-inset-top), 8px);
+  margin: 0 auto; width: fit-content; max-width: 90%;
+  font-size: 12px; color: var(--sub);
+  background: #fff; border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 14px;
+}
+
+dialog {
+  border: none; border-radius: 16px; padding: 24px; width: min(92vw, 380px);
+  background: #fff; color: var(--ink);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+}
+dialog::backdrop { background: rgba(43,39,36,0.25); }
+dialog h2 { font-size: 17px; font-weight: 500; margin: 0 0 16px; }
+dialog label { display: block; font-size: 13px; color: var(--sub); margin-bottom: 14px; }
+dialog input {
+  display: block; width: 100%; margin-top: 6px; padding: 10px;
+  font-size: 16px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--bg); color: var(--ink);
+}
+.hint { font-size: 12px; color: var(--sub); margin: 0 0 16px; }
+.actions { display: flex; gap: 10px; justify-content: flex-end; }
+.actions button {
+  font-size: 15px; padding: 10px 18px; border-radius: 10px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink);
+}
+.actions .primary { background: var(--ink); color: #fff; border-color: var(--ink); }
