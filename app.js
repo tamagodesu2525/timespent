@@ -109,7 +109,18 @@ caches?.keys?.().then((keys) => {
   document.getElementById("version").textContent = keys.length ? keys.sort().at(-1) : "online";
 });
 
-// Offline support
+// Offline support. When a new version has been downloaded, reload once to show it
+// (never in the middle of the ceremony).
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js");
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+    .then((reg) => reg.update())
+    .catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    const inCeremony = !document.getElementById("ceremony")?.hidden;
+    if (!hadController || reloaded || inCeremony) return;
+    reloaded = true;
+    location.reload();
+  });
 }
