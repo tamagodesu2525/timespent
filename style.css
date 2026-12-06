@@ -116,9 +116,17 @@ dialog input {
   box-shadow: 0 6px 24px rgba(181,131,141,0.18);
 }
 #together:active { transform: scale(0.97); }
-.link {
-  font-size: 14px; color: var(--accent); background: none; border: none;
-  text-decoration: underline; text-underline-offset: 4px;
+.inline-form { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.inline-form .hint { margin: 0; }
+.inline-form .row { display: flex; gap: 8px; }
+.inline-form input {
+  font-size: 16px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink);
+  font-family: inherit;
+}
+.primary-pill {
+  font-size: 15px; letter-spacing: 0.08em; padding: 10px 36px; border-radius: 999px;
+  border: none; background: var(--ink); color: #fff;
 }
 .clock.begin .running { animation: begin 1.6s ease-out; }
 @keyframes begin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

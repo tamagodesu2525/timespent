@@ -97,7 +97,15 @@ form.addEventListener("submit", (e) => {
     render();
   }
 });
-document.querySelector('[data-action="settings"]').addEventListener("click", openSettings);
+// Enter the day we met right on the clock screen (time is optional)
+document.getElementById("met-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target;
+  if (!f.date.value) return;
+  saveDates({ ...loadDates(), met: `${f.date.value}T${f.time.value || "00:00"}:00` });
+  render();
+  document.querySelector('.clock[data-key="met"]').classList.add("begin");
+});
 
 // The Together button: the second clock starts from the moment it is pressed.
 const confirmDialog = document.getElementById("confirm");
