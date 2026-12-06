@@ -114,6 +114,11 @@ async function keepAwake() {
 }
 keepAwake();
 
+// Show which version is cached (the cache name set in sw.js)
+caches?.keys?.().then((keys) => {
+  document.getElementById("version").textContent = keys.length ? keys.sort().at(-1) : "online";
+});
+
 // Offline support
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");

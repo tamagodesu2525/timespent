@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Voice test</title>
+<style>
+  body { font-family: -apple-system, "Helvetica Neue", "Hiragino Sans", sans-serif; margin: 0;
+         padding: max(env(safe-area-inset-top), 16px) 16px 40px; background: #faf8f5; color: #2b2724; }
+  h1 { font-size: 20px; font-weight: 500; }
+  h2 { font-size: 15px; font-weight: 600; margin: 24px 0 8px; }
+  .card { background: #fff; border: 1px solid #e4ded7; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  label { display: block; font-size: 13px; color: #8a817a; margin-bottom: 6px; }
+  input[type=text] { width: 100%; box-sizing: border-box; font-size: 16px; padding: 8px; border: 1px solid #e4ded7; border-radius: 8px; }
+  button { font-size: 15px; padding: 10px 14px; border-radius: 10px; border: 1px solid #2b2724; background: #2b2724; color: #fff; margin: 4px 4px 4px 0; }
+  button.ghost { background: #fff; color: #2b2724; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; }
+  .transcript { font-size: 18px; min-height: 1.4em; margin: 8px 0; }
+  .score { font-size: 14px; }
+  .ok { color: #2e7d32; } .ng { color: #c62828; }
+  pre { white-space: pre-wrap; font-size: 12px; background: #fff; border: 1px solid #e4ded7; border-radius: 8px; padding: 8px; max-height: 260px; overflow: auto; }
+  audio { width: 100%; margin-top: 8px; }
+  a { color: #b5838d; }
+</style>
+</head>
+<body>
+<h1>Voice test（リハーサル用・何も保存しません）</h1>
+<p><a href="./">← 時計に戻る</a></p>
+
+<h2>1. この端末でできること</h2>
+<pre id="env"></pre>
+
+<h2>2. 試す</h2>
+<div class="card" data-lang="ja-JP">
+  <label>日本語の誓いの言葉（書き方の違いは | で区切って複数書けます）</label>
+  <input type="text" class="target" value="最悪の時も愛し続けます|さいあくのときもあいしつづけます">
+  <div class="row">
+    <button data-mode="both">録音＋認識</button>
+    <button data-mode="recog" class="ghost">認識だけ</button>
+    <button data-mode="rec" class="ghost">録音だけ</button>
+    <button class="stop ghost" hidden>止める</button>
+  </div>
+  <div class="transcript"></div>
+  <div class="score"></div>
+  <audio controls hidden></audio>
+</div>
+<div class="card" data-lang="en-US">
+  <label>English vow</label>
+  <input type="text" class="target" value="Even in the worst of times, I will keep loving you.">
+  <div class="row">
+    <button data-mode="both">Record + recognize</button>
+    <button data-mode="recog" class="ghost">Recognize only</button>
+    <button data-mode="rec" class="ghost">Record only</button>
+    <button class="stop ghost" hidden>Stop</button>
+  </div>
+  <div class="transcript"></div>
+  <div class="score"></div>
+  <audio controls hidden></audio>
+</div>
+
+<h2>3. 結果ログ（全部コピーして送ってください）</h2>
+<div class="row"><button id="copy" class="ghost">ログをコピー</button></div>
+<pre id="log"></pre>
+
+<script>
+const logEl = document.getElementById("log");
+function log(msg) {
+  const t = new Date().toTimeString().slice(0, 8);
+  logEl.textContent += `[${t}] ${msg}\n`;
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+// ---- Environment ----
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const mimeTypes = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/aac"]
+  .filter((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+const env = [
+  `ホーム画面のアプリとして開いている: ${standalone ? "はい" : "いいえ（Safariのタブ）"}`,
+  `ネット接続: ${navigator.onLine ? "あり" : "なし"}`,
+  `音声認識 (SpeechRecognition): ${SR ? "あり" : "なし"}`,
+  `録音 (MediaRecorder): ${window.MediaRecorder ? "あり" : "なし"}  形式: ${mimeTypes.join(", ") || "-"}`,
+  `マイク (getUserMedia): ${navigator.mediaDevices?.getUserMedia ? "あり" : "なし"}`,
+  `端末: ${navigator.userAgent}`,
+].join("\n");
+document.getElementById("env").textContent = env;
+log("ENV\n" + env);
+
+// ---- Matching: how close is what we heard to the vow? ----
+function normalize(s) {
+  return s.normalize("NFKC").toLowerCase()
+    .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)) // katakana → hiragana
+    .replace(/[\s\p{P}\p{S}]/gu, "");
+}
+function similarity(a, b) {
+  a = normalize(a); b = normalize(b);
+  if (!a.length && !b.length) return 1;
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return 1 - dp[a.length][b.length] / Math.max(a.length, b.length);
+}
+
+// ---- One test run ----
+let current = null;
+document.querySelectorAll(".card").forEach((card) => {
+  const lang = card.dataset.lang;
+  const stopBtn = card.querySelector(".stop");
+  const out = card.querySelector(".transcript");
+  const score = card.querySelector(".score");
+  const audio = card.querySelector("audio");
+
+  card.querySelectorAll("button[data-mode]").forEach((btn) =>
+    btn.addEventListener("click", () => start(btn.dataset.mode)));
+  stopBtn.addEventListener("click", () => current?.stop());
+
+  async function start(mode) {
+    if (current) current.stop();
+    out.textContent = "…"; score.textContent = ""; audio.hidden = true;
+    stopBtn.hidden = false;
+    log(`START ${lang} mode=${mode}`);
+    const run = { recorder: null, recog: null, stream: null, finalText: "" };
+    current = run;
+
+    if (mode === "both" || mode === "rec") {
+      try {
+        run.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = [];
+        run.recorder = new MediaRecorder(run.stream, mimeTypes[0] ? { mimeType: mimeTypes[0] } : undefined);
+        run.recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+        run.recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: run.recorder.mimeType });
+          log(`REC ${lang}: ${Math.round(blob.size / 1024)} KB, ${blob.type}`);
+          if (blob.size) { audio.src = URL.createObjectURL(blob); audio.hidden = false; }
+          else log(`REC ${lang}: 空の録音（録音できていない）`);
+          run.stream.getTracks().forEach((t) => t.stop());
+        };
+        run.recorder.start();
+        log(`REC ${lang}: started`);
+      } catch (e) {
+        log(`REC ${lang} ERROR: ${e.name} ${e.message}`);
+      }
+    }
+
+    if (mode === "both" || mode === "recog") {
+      if (!SR) { log(`RECOG ${lang}: 音声認識が使えません`); out.textContent = "（音声認識なし）"; }
+      else {
+        const r = new SR();
+        run.recog = r;
+        r.lang = lang; r.interimResults = true; r.continuous = false;
+        r.onresult = (e) => {
+          let text = "";
+          for (const res of e.results) text += res[0].transcript;
+          out.textContent = text;
+          if (e.results[e.results.length - 1].isFinal) run.finalText = text;
+        };
+        r.onerror = (e) => log(`RECOG ${lang} ERROR: ${e.error} ${e.message || ""}`);
+        r.onend = () => {
+          const text = run.finalText || out.textContent.replace(/^…$/, "");
+          const target = card.querySelector(".target").value;
+          const s = Math.max(...target.split("|").map((t) => similarity(text, t)));
+          score.innerHTML = `一致率 ${(s * 100).toFixed(0)}% ` +
+            (s >= 0.8 ? '<span class="ok">→ 合格</span>' : '<span class="ng">→ やり直し</span>');
+          log(`RECOG ${lang}: "${text}" score=${(s * 100).toFixed(0)}%`);
+          // Recognition ending also ends a "both" run
+          if (run.recorder?.state === "recording") run.recorder.stop();
+          stopBtn.hidden = true;
+        };
+        try { r.start(); log(`RECOG ${lang}: started`); }
+        catch (e) { log(`RECOG ${lang} START ERROR: ${e.name} ${e.message}`); }
+      }
+    }
+
+    run.stop = () => {
+      try { run.recog?.stop(); } catch {}
+      if (run.recorder?.state === "recording") run.recorder.stop();
+      stopBtn.hidden = true;
+    };
+  }
+});
+
+document.getElementById("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(logEl.textContent); log("COPIED"); }
+  catch { log("コピーできませんでした。ログを長押しして選択してください"); }
+});
+</script>
+</body>
+</html>
