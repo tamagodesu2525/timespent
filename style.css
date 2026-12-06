@@ -133,3 +133,77 @@ dialog input {
 
 .meta { font-size: 12px; color: var(--sub); margin: 16px 0 0; text-align: right; }
 .meta a { color: var(--accent); }
+
+.link {
+  font-size: 14px; color: var(--accent); background: none; border: none;
+  text-decoration: underline; text-underline-offset: 4px; padding: 6px;
+}
+#resume-vows { margin-top: 10px; }
+
+/* Ceremony overlay */
+#ceremony {
+  position: fixed; inset: 0; z-index: 10; background: var(--bg);
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: max(env(safe-area-inset-top), 24px) 24px max(env(safe-area-inset-bottom), 24px);
+  overflow: hidden;
+}
+#ceremony .step { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 520px; }
+.step-title { font-size: 24px; font-weight: 300; letter-spacing: 0.06em; margin: 0; }
+.step-sub { font-size: 14px; letter-spacing: 0.1em; color: var(--sub); margin: 0; text-transform: uppercase; }
+#ceremony .hint { margin: 0; color: var(--sub); font-size: 14px; line-height: 1.6; }
+.vow-text { font-size: clamp(22px, 6vw, 30px); font-weight: 300; line-height: 1.5; margin: 6px 0; }
+.vow-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#vow-player { width: min(80vw, 320px); }
+.heard { font-size: 12px; color: var(--sub); margin: 0; min-height: 1em; }
+
+.hold-row { display: flex; gap: 40px; margin-top: 18px; }
+.hold {
+  width: 120px; height: 120px; border-radius: 50%; padding: 0; position: relative;
+  border: none; background: #fff; box-shadow: 0 6px 24px rgba(181,131,141,0.18);
+  touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.hold.on { transform: scale(0.94); box-shadow: 0 0 0 8px rgba(181,131,141,0.15), 0 6px 24px rgba(181,131,141,0.3); }
+.hold svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.hold .track { fill: none; stroke: var(--line); stroke-width: 3; }
+.hold .ring { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; }
+
+.corner-btn {
+  position: absolute; top: max(env(safe-area-inset-top), 12px); right: 12px;
+  background: none; border: none; color: var(--sub); font-size: 16px; padding: 10px;
+}
+.corner-btn.left { left: 12px; right: auto; font-size: 12px; letter-spacing: 0.1em; }
+.rehearsal-badge { display: none; }
+#ceremony.rehearsal .rehearsal-badge {
+  display: block; position: absolute; top: calc(max(env(safe-area-inset-top), 12px) + 52px); left: 0; right: 0;
+  margin: 0; font-size: 11px; letter-spacing: 0.15em; color: var(--accent);
+}
+#debug-panel {
+  position: absolute; left: 8px; right: 8px; bottom: max(env(safe-area-inset-bottom), 8px);
+  background: rgba(255,255,255,0.96); border: 1px solid var(--line); border-radius: 10px; padding: 8px;
+  text-align: left;
+}
+#debug-log { font-size: 10px; max-height: 30vh; overflow: auto; margin: 0; white-space: pre-wrap; }
+
+/* Bloom effect */
+.bloom { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.bloom::before {
+  content: ""; position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(181,131,141,0.45), rgba(181,131,141,0) 70%);
+  animation: bloom-glow 1.8s ease-out forwards;
+}
+.bloom i {
+  position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--accent);
+  animation: bloom-dot 1.6s ease-out forwards; opacity: 0;
+}
+@keyframes bloom-glow { from { transform: scale(0.2); opacity: 1; } to { transform: scale(7); opacity: 0; } }
+@keyframes bloom-dot {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) scale(0.3); opacity: 0; }
+}
+
+#vow-section { margin: 8px 0 4px; }
+#vow-section h2 { font-size: 15px; }
+.vow-row p { font-size: 12px; color: var(--sub); margin: 8px 0 4px; }
+.vow-row audio { width: 100%; }

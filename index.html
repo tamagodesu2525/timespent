@@ -43,6 +43,7 @@
       <p class="days"><span class="num">-</span><span class="unit">days</span></p>
       <p class="hms">--:--:--</p>
       <p class="ymd"></p>
+      <button id="resume-vows" class="link" hidden>Record our vows</button>
     </div>
     <div class="empty" hidden>
       <button id="together">Together</button>
@@ -68,22 +69,57 @@
       <button value="cancel" formnovalidate>Cancel</button>
       <button value="save" class="primary">Save</button>
     </div>
-    <p class="meta"><a href="lab.html">Voice test</a> · <span id="version"></span></p>
+    <div id="vow-section" hidden>
+      <h2>Our vows</h2>
+      <div id="vow-list"></div>
+    </div>
+    <p class="meta"><a href="#" id="rehearsal-link" hidden>Rehearsal</a> · <a href="lab.html">Voice test</a> · <span id="version"></span></p>
   </form>
 </dialog>
 
-<dialog id="confirm">
-  <form method="dialog">
-    <h2>Start our time together?</h2>
-    <p class="hint">The clock begins from this very moment.</p>
-    <div class="actions">
-      <button value="cancel">Not yet</button>
-      <button value="start" class="primary">Start</button>
+
+<div id="ceremony" hidden>
+  <p class="rehearsal-badge">REHEARSAL · nothing is saved</p>
+
+  <section class="step" data-step="hold">
+    <p class="step-title">Hold together</p>
+    <p class="hint">Each of you, press and hold one circle.<br>Keep holding for 3 seconds.</p>
+    <div class="hold-row">
+      <button class="hold" aria-label="Hold"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="46"/><circle class="ring" cx="50" cy="50" r="46" pathLength="1"/></svg></button>
+      <button class="hold" aria-label="Hold"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="46"/><circle class="ring" cx="50" cy="50" r="46" pathLength="1"/></svg></button>
     </div>
-  </form>
-</dialog>
+  </section>
+
+  <section class="step" data-step="vow" hidden>
+    <p class="step-sub" id="vow-who"></p>
+    <p class="vow-text" id="vow-text"></p>
+    <p class="hint" id="vow-status"></p>
+    <div class="vow-actions">
+      <button id="vow-speak" class="primary-pill">Speak</button>
+      <button id="vow-stop" class="primary-pill" hidden>Done</button>
+      <button id="vow-keep" class="link" hidden>Keep this recording</button>
+      <button id="vow-force" class="link debug-only" hidden>Force pass (debug)</button>
+    </div>
+    <audio id="vow-player" controls hidden></audio>
+    <p class="debug-only heard" id="vow-heard"></p>
+    <p class="debug-only heard" id="vow-score"></p>
+  </section>
+
+  <section class="step" data-step="done" hidden>
+    <p class="step-title">Our time together begins.</p>
+    <button id="ceremony-close" class="primary-pill">See our clock</button>
+  </section>
+
+  <button id="ceremony-cancel" class="corner-btn" aria-label="Close">✕</button>
+  <button id="debug-toggle" class="corner-btn left" hidden>debug</button>
+  <div id="debug-panel" hidden>
+    <pre id="debug-log"></pre>
+    <button id="debug-copy" class="link">Copy log</button>
+  </div>
+</div>
 
 <script src="time.js"></script>
 <script src="app.js"></script>
+<script src="ceremony.js"></script>
 </body>
 </html>

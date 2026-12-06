@@ -81,17 +81,7 @@ document.getElementById("met-form").addEventListener("submit", (e) => {
   document.querySelector('.clock[data-key="met"]').classList.add("begin");
 });
 
-// The Together button: the second clock starts from the moment it is pressed.
-const confirmDialog = document.getElementById("confirm");
-document.getElementById("together").addEventListener("click", () => confirmDialog.showModal());
-confirmDialog.querySelector("form").addEventListener("submit", (e) => {
-  if (e.submitter?.value === "start") {
-    saveDates({ ...loadDates(), decided: localStamp(new Date()) });
-    const clock = document.querySelector('.clock[data-key="decided"]');
-    render();
-    clock.classList.add("begin");
-  }
-});
+// The Together button and the vows live in ceremony.js
 
 // Warn when opened outside the home-screen app (e.g. a Safari tab)
 const standalone =
