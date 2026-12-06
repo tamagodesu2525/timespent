@@ -1,6 +1,6 @@
-// 一度読み込んだら、以降はネットなしで起動できるようにする。
-// アプリを更新したときは VERSION を上げる。
-const VERSION = "v1";
+// After the first load, the app starts without a network connection.
+// Bump VERSION whenever the app files change.
+const VERSION = "v2";
 const FILES = [
   "./",
   "index.html",
@@ -24,7 +24,7 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-// キャッシュ優先：オフラインでも必ず起動する
+// Cache first, so the app always starts offline
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   e.respondWith(

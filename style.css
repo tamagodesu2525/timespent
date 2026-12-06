@@ -7,11 +7,12 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-family: -apple-system, "Helvetica Neue", "Hiragino Sans", sans-serif;
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -29,7 +30,7 @@ body {
 .clock p { margin: 0; }
 .label {
   font-size: 15px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   color: var(--sub);
   margin-bottom: 10px !important;
 }
@@ -49,7 +50,6 @@ body {
   margin-top: 8px !important;
 }
 .ymd { font-size: 13px; color: var(--sub); margin-top: 8px !important; min-height: 1em; }
-.clock.future .label::after { content: "（まで）"; }
 .divider { width: 40px; height: 1px; background: var(--accent); opacity: 0.6; }
 
 #open-settings {
@@ -88,3 +88,37 @@ dialog input {
   border: 1px solid var(--line); background: #fff; color: var(--ink);
 }
 .actions .primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* Welcome (first run) */
+#welcome {
+  min-height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 24px; text-align: center;
+}
+#welcome img { border-radius: 22px; box-shadow: 0 6px 24px rgba(0,0,0,0.08); }
+#welcome h1 { font-size: 28px; font-weight: 300; letter-spacing: 0.08em; margin: 12px 0 0; }
+#welcome p { color: var(--sub); margin: 0 0 20px; }
+#begin {
+  font-size: 17px; padding: 14px 48px; border-radius: 999px;
+  border: none; background: var(--ink); color: #fff; letter-spacing: 0.06em;
+}
+
+/* Landscape: the two clocks side by side */
+@media (orientation: landscape) {
+  #clocks {
+    flex-direction: row;
+    justify-content: space-evenly;
+    gap: 0;
+    padding: 16px max(env(safe-area-inset-left), 24px) 16px max(env(safe-area-inset-right), 24px);
+  }
+  .clock { flex: 1; }
+  .divider { width: 1px; height: 40vh; }
+  .label { font-size: clamp(12px, 3.6vh, 18px); }
+  .days .num { font-size: clamp(48px, 24vh, 160px); }
+  .days .unit { font-size: clamp(13px, 4vh, 22px); }
+  .hms { font-size: clamp(20px, 9vh, 56px); }
+  .ymd { font-size: clamp(11px, 3.4vh, 16px); }
+  #welcome { gap: 6px; }
+  #welcome img { width: 64px; height: 64px; }
+  #welcome p { margin-bottom: 12px; }
+}

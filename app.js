@@ -1,8 +1,9 @@
-// ふたりの時間 — 記念日からの経過時間を表示するだけのアプリ。
-// 時間は「いまの時刻 − 記念日」を毎回計算し直すので、電源が切れていても開けば正しい値になる。
+// Our Time — shows how long it has been since two dates.
+// Elapsed time is recomputed as (now - date) on every render, so it is correct
+// whenever the app is opened, even after the phone was off.
 
 const STORAGE_KEY = "futari-no-hako:dates";
-const DEFAULTS = { met: "2020-01-01T00:00", decided: "2026-01-01T00:00" };
+const DEFAULTS = { met: "", decided: "" };
 
 function loadDates() {
   try {
@@ -18,7 +19,7 @@ const hasSavedDates = () => localStorage.getItem(STORAGE_KEY) !== null;
 
 const pad = (n) => String(n).padStart(2, "0");
 
-// 年・ヶ月・日（カレンダー基準）
+// Calendar difference in years / months / days
 function calendarDiff(from, to) {
   let y = to.getFullYear() - from.getFullYear();
   let m = to.getMonth() - from.getMonth();
@@ -37,6 +38,7 @@ function calendarDiff(from, to) {
 
 function render() {
   const dates = loadDates();
+  if (!dates.met || !dates.decided) return;
   const now = new Date();
   document.querySelectorAll(".clock").forEach((el) => {
     const start = new Date(dates[el.dataset.key]);
@@ -45,17 +47,19 @@ function render() {
     const totalSec = Math.floor((b - a) / 1000);
     const days = Math.floor(totalSec / 86400);
     const rest = totalSec % 86400;
-    el.classList.toggle("future", future);
-    el.querySelector(".num").textContent = days.toLocaleString("ja-JP");
+    el.querySelector(".label").textContent = future ? el.dataset.future : el.dataset.past;
+    el.querySelector(".num").textContent = days.toLocaleString("en-US");
+    el.querySelector(".unit").textContent = days === 1 ? "day" : "days";
     el.querySelector(".hms").textContent =
       `${pad(Math.floor(rest / 3600))}:${pad(Math.floor((rest % 3600) / 60))}:${pad(rest % 60)}`;
     const { y, m, d } = calendarDiff(a, b);
+    const unit = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
     el.querySelector(".ymd").textContent =
-      [y && `${y}年`, (y || m) && `${m}ヶ月`, `${d}日`].filter(Boolean).join(" ");
+      [y && unit(y, "year"), (y || m) && unit(m, "month"), unit(d, "day")].filter(Boolean).join(" ");
   });
 }
 
-// 1秒ごとに描き直す（毎回計算し直すので、ずれは溜まらない）
+// Redraw every second, aligned to the second boundary (no drift accumulates)
 function tick() {
   render();
   setTimeout(tick, 1000 - (Date.now() % 1000));
@@ -65,7 +69,7 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) { render(); keepAwake(); }
 });
 
-// 設定
+// Settings
 const dialog = document.getElementById("settings");
 const form = document.getElementById("settings-form");
 function openSettings() {
@@ -75,24 +79,35 @@ function openSettings() {
   dialog.showModal();
 }
 document.getElementById("open-settings").addEventListener("click", openSettings);
-dialog.addEventListener("close", () => {
-  if (dialog.returnValue === "save" && form.met.value && form.decided.value) {
+// Save on submit (synchronous), not on the dialog's later "close" event
+form.addEventListener("submit", (e) => {
+  if (e.submitter?.value === "save" && form.met.value && form.decided.value) {
     saveDates({ met: form.met.value, decided: form.decided.value });
+    showScreen();
     render();
   }
 });
-if (!hasSavedDates()) openSettings();
 
-// ホーム画面以外（Safariのタブなど）で開いたら知らせる
+// First run: show a welcome screen with a Begin button; afterwards, the clocks.
+function showScreen() {
+  const ready = hasSavedDates();
+  document.getElementById("welcome").hidden = ready;
+  document.getElementById("clocks").hidden = !ready;
+  document.getElementById("open-settings").hidden = !ready;
+}
+document.getElementById("begin").addEventListener("click", openSettings);
+showScreen();
+
+// Warn when opened outside the home-screen app (e.g. a Safari tab)
 const standalone =
   window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 if (!standalone) {
   const n = document.getElementById("notice");
-  n.textContent = "共有ボタン →「ホーム画面に追加」して、アイコンから開いてください";
+  n.textContent = "Tap Share → “Add to Home Screen”, then open it from the icon";
   n.hidden = false;
 }
 
-// 置き時計として使うとき、画面が消えないようにする（対応端末のみ）
+// Keep the screen on while used as a desk clock (where supported)
 let wakeLock = null;
 async function keepAwake() {
   try {
@@ -100,11 +115,11 @@ async function keepAwake() {
       wakeLock = await navigator.wakeLock.request("screen");
       wakeLock.addEventListener("release", () => { wakeLock = null; });
     }
-  } catch { /* 非対応・拒否時は何もしない */ }
+  } catch { /* unsupported or denied: ignore */ }
 }
 keepAwake();
 
-// オフライン対応
+// Offline support
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");
 }

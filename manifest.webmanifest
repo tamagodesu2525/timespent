@@ -1,6 +1,6 @@
 {
-  "name": "ふたりの時間",
-  "short_name": "ふたりの時間",
+  "name": "Our Time",
+  "short_name": "Our Time",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
