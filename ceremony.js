@@ -1,8 +1,10 @@
 // The Together ceremony:
-//   1. Both hold one circle each for 3 seconds  → the second clock starts now
-//   2. Partner says the vow in Japanese          → checked, recording saved
-//   3. I say the vow in English                  → checked, recording saved
-// Recordings stay on this device (IndexedDB).
+//   1. A question: are we ready to face the hard days together?
+//   2. Partner says the vow in Japanese          → checked
+//   3. I say the vow in English                  → checked
+//   4. Both hold one circle each for 3 seconds   → the second clock starts now,
+//                                                   and both recordings are saved
+// Nothing is saved until step 4 completes. Recordings stay on this device (IndexedDB).
 
 // ---- Settings for the ceremony ------------------------------------------
 const DEBUG = true;          // debug button + rehearsal; turn off in the next version
@@ -94,6 +96,7 @@ function bloom() {
     p.style.setProperty("--x", `${Math.cos(a) * (90 + Math.random() * 90)}px`);
     p.style.setProperty("--y", `${Math.sin(a) * (90 + Math.random() * 90)}px`);
     p.style.animationDelay = `${Math.random() * 0.2}s`;
+    p.style.background = i % 2 ? "var(--orange)" : "var(--teal)";
     b.appendChild(p);
   }
   overlay.appendChild(b);
@@ -257,55 +260,52 @@ async function sayVow(vow, rehearsal) {
 
 async function finishVow(vow, last, rehearsal, how) {
   $("vow-player").hidden = true; $("vow-keep").hidden = true;
-  $("vow-status").textContent = "Saved.";
-  if (!rehearsal) {
-    await VowDB.put(vow.key, {
-      audio: await last.blob.arrayBuffer(), type: last.blob.type,
-      heard: last.text, score: last.score, how, at: localStamp(new Date()),
-    });
-    dlog(`SAVED ${vow.key} (${how})`);
-  } else {
-    dlog(`(rehearsal) not saved ${vow.key}`);
-  }
+  $("vow-status").textContent = "Thank you.";
+  dlog(`VOW ok ${vow.key} (${how})`);
   bloom();
   await wait(1200);
+  return { ...last, how };
 }
 
 // ---- The whole ceremony ---------------------------------------------------
-async function missingVows() {
-  const out = [];
-  for (const v of VOWS) if (!(await VowDB.get(v.key))) out.push(v);
-  return out;
+function askReady() {
+  showStep("intro");
+  return new Promise((res) => ($("intro-yes").onclick = res));
 }
 
-async function startCeremony({ rehearsal = false, resume = false } = {}) {
+async function startCeremony({ rehearsal = false } = {}) {
   overlay.hidden = false;
   overlay.classList.toggle("rehearsal", rehearsal);
   $("debug-log").textContent = "";
-  dlog(`START rehearsal=${rehearsal} resume=${resume} SR=${!!SR} mime=${MIME} online=${navigator.onLine}`);
+  dlog(`START rehearsal=${rehearsal} SR=${!!SR} mime=${MIME} online=${navigator.onLine}`);
 
-  if (!resume) {
-    await holdTogether();
-    if (!rehearsal) saveDates({ ...loadDates(), decided: localStamp(new Date()) });
-    bloom();
-    await wait(1400);
+  await askReady();
+  const said = {};
+  for (const v of VOWS) said[v.key] = await sayVow(v, rehearsal);
+
+  await holdTogether();
+  const at = localStamp(new Date());
+  if (!rehearsal) {
+    saveDates({ ...loadDates(), decided: at });
+    for (const v of VOWS) {
+      const r = said[v.key];
+      await VowDB.put(v.key, {
+        audio: await r.blob.arrayBuffer(), type: r.blob.type,
+        heard: r.text, score: r.score, how: r.how, at,
+      });
+    }
+    dlog(`SAVED decided=${at} + ${VOWS.length} recordings`);
+  } else {
+    dlog("(rehearsal) nothing saved");
   }
-  const todo = rehearsal ? VOWS : await missingVows();
-  for (const v of todo) await sayVow(v, rehearsal);
+  bloom();
+  await wait(1400);
 
   showStep("done");
   await new Promise((res) => ($("ceremony-close").onclick = res));
   overlay.hidden = true;
   render();
   document.querySelector('.clock[data-key="decided"]').classList.add("begin");
-  refreshVowLink();
-}
-
-// "Record our vows" link if the clock started but a vow is missing
-async function refreshVowLink() {
-  const started = !!loadDates().decided;
-  const missing = started ? (await missingVows()).length : 0;
-  $("resume-vows").hidden = !missing;
 }
 
 // ---- Settings: listen to our vows -----------------------------------------
@@ -326,7 +326,7 @@ async function fillVowPlayers() {
     if (DEBUG) {
       const del = document.createElement("button");
       del.type = "button"; del.className = "link"; del.textContent = "Delete (debug)";
-      del.onclick = async () => { await VowDB.del(v.key); fillVowPlayers(); refreshVowLink(); };
+      del.onclick = async () => { await VowDB.del(v.key); fillVowPlayers(); };
       row.append(del);
     }
     box.append(row);
@@ -336,7 +336,6 @@ async function fillVowPlayers() {
 
 // ---- Wiring -----------------------------------------------------------------
 $("together").addEventListener("click", () => startCeremony());
-$("resume-vows").addEventListener("click", () => startCeremony({ resume: true }));
 $("open-settings").addEventListener("click", fillVowPlayers);
 $("ceremony-cancel").addEventListener("click", () => location.reload());
 if (DEBUG) {
@@ -352,4 +351,3 @@ if (DEBUG) {
     startCeremony({ rehearsal: true });
   });
 }
-refreshVowLink();

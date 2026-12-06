@@ -43,7 +43,6 @@
       <p class="days"><span class="num">-</span><span class="unit">days</span></p>
       <p class="hms">--:--:--</p>
       <p class="ymd"></p>
-      <button id="resume-vows" class="link" hidden>Record our vows</button>
     </div>
     <div class="empty" hidden>
       <button id="together">Together</button>
@@ -81,9 +80,15 @@
 <div id="ceremony" hidden>
   <p class="rehearsal-badge">REHEARSAL · nothing is saved</p>
 
-  <section class="step" data-step="hold">
+  <section class="step" data-step="intro">
+    <p class="intro-ja">人生には、しんどい時がある。<br>それでも、<br>一緒に乗り越えていく覚悟はある？</p>
+    <p class="intro-en">Life will have its hard days.<br>Are we ready to face them, together?</p>
+    <button id="intro-yes" class="primary-pill">Yes, together</button>
+  </section>
+
+  <section class="step" data-step="hold" hidden>
     <p class="step-title">Hold together</p>
-    <p class="hint">Each of you, press and hold one circle.<br>Keep holding for 3 seconds.</p>
+    <p class="hint">Each of you, press and hold one circle.<br>When it fills, our time together begins.</p>
     <div class="hold-row">
       <button class="hold" aria-label="Hold"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="46"/><circle class="ring" cx="50" cy="50" r="46" pathLength="1"/></svg></button>
       <button class="hold" aria-label="Hold"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="46"/><circle class="ring" cx="50" cy="50" r="46" pathLength="1"/></svg></button>

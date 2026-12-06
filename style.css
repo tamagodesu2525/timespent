@@ -4,6 +4,8 @@
   --sub: #8a817a;
   --line: #e4ded7;
   --accent: #b5838d;
+  --teal: #3f8f8c;
+  --orange: #e8894a;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -138,7 +140,6 @@ dialog input {
   font-size: 14px; color: var(--accent); background: none; border: none;
   text-decoration: underline; text-underline-offset: 4px; padding: 6px;
 }
-#resume-vows { margin-top: 10px; }
 
 /* Ceremony overlay */
 #ceremony {
@@ -208,7 +209,14 @@ dialog input {
 .vow-row p { font-size: 12px; color: var(--sub); margin: 8px 0 4px; }
 .vow-row audio { width: 100%; }
 
-/* One circle in orange */
-.hold:nth-child(2) .ring { stroke: #e8894a; }
+/* Two circles: teal (left) and orange (right) */
+.hold:nth-child(1) .ring { stroke: var(--teal); }
+.hold:nth-child(1) { box-shadow: 0 6px 24px rgba(63,143,140,0.18); }
+.hold:nth-child(1).on { box-shadow: 0 0 0 8px rgba(63,143,140,0.15), 0 6px 24px rgba(63,143,140,0.3); }
+.hold:nth-child(2) .ring { stroke: var(--orange); }
 .hold:nth-child(2) { box-shadow: 0 6px 24px rgba(232,137,74,0.18); }
 .hold:nth-child(2).on { box-shadow: 0 0 0 8px rgba(232,137,74,0.15), 0 6px 24px rgba(232,137,74,0.3); }
+
+/* Intro question */
+.intro-ja { font-size: clamp(17px, 4.9vw, 24px); font-weight: 400; line-height: 1.8; margin: 0; }
+.intro-en { font-size: 15px; color: var(--sub); line-height: 1.7; margin: 0 0 18px; letter-spacing: 0.02em; }
