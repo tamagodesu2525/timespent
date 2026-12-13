@@ -277,12 +277,8 @@ dialog input {
 }
 .g1 .stroke { stroke: var(--teal); transform: rotate(-90deg); }
 .g2 .stroke { stroke: var(--orange); transform: rotate(-90deg) scaleY(-1); }
-.splash-mark .fill { opacity: 0; mix-blend-mode: multiply; animation: fill-in 0.9s ease 0.9s forwards; }
-.g1 .fill { fill: var(--teal); }
-.g2 .fill { fill: var(--orange); }
 
 @keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes fill-in { to { opacity: 0.16; } }
 @keyframes mark-l { from { transform: translateX(-22px); filter: blur(4px); } to { transform: none; filter: none; } }
 @keyframes mark-r { from { transform: translateX(22px); filter: blur(4px); } to { transform: none; filter: none; } }
 
@@ -295,9 +291,8 @@ dialog input {
   to { opacity: 1; letter-spacing: 0.16em; filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .splash-mark g, .splash-mark .stroke, .splash-mark .fill, .splash-title { animation: none; }
+  .splash-mark g, .splash-mark .stroke, .splash-title { animation: none; }
   .splash-mark .stroke { stroke-dashoffset: 0; }
-  .splash-mark .fill { opacity: 0.16; }
   .splash-inner { transition: opacity 0.4s; }
   #splash.hide .splash-inner { transform: none; filter: none; }
 }
