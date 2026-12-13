@@ -255,26 +255,49 @@ dialog input {
 /* Splash */
 #splash {
   position: fixed; inset: 0; z-index: 30; background: var(--bg);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
-  transition: opacity 0.6s ease;
+  display: flex; align-items: center; justify-content: center;
+  transition: background-color 0.7s ease 0.15s, visibility 0s linear 0.85s;
 }
-#splash.hide { opacity: 0; pointer-events: none; }
-.splash-rings { position: relative; width: 150px; height: 84px; }
-.splash-rings i {
-  position: absolute; top: 0; left: 50%; width: 76px; height: 76px; margin-left: -38px;
-  border-radius: 50%; border: 4px solid; box-sizing: border-box;
+.splash-inner {
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+  transition: transform 0.75s cubic-bezier(.5,0,.2,1), opacity 0.6s ease, filter 0.75s ease;
 }
-.splash-rings .r1 { border-color: var(--teal); animation: ring-l 1s cubic-bezier(.2,.8,.2,1) both; }
-.splash-rings .r2 { border-color: var(--orange); animation: ring-r 1s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes ring-l { from { transform: translateX(-70px); opacity: 0; } to { transform: translateX(-17px); opacity: 1; } }
-@keyframes ring-r { from { transform: translateX(70px); opacity: 0; } to { transform: translateX(17px); opacity: 1; } }
+#splash.hide { background-color: transparent; visibility: hidden; pointer-events: none; }
+#splash.hide .splash-inner { transform: scale(1.18); opacity: 0; filter: blur(8px); }
+
+.splash-mark { width: 168px; height: 105px; overflow: visible; }
+.splash-mark g { transform-box: view-box; transform-origin: 50% 50%; }
+.splash-mark .g1 { animation: mark-l 1.1s cubic-bezier(.2,.8,.2,1) both; }
+.splash-mark .g2 { animation: mark-r 1.1s cubic-bezier(.2,.8,.2,1) both; }
+.splash-mark .stroke {
+  fill: none; stroke-width: 3.2; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: draw 1.1s cubic-bezier(.6,0,.2,1) 0.1s forwards;
+  transform-box: fill-box; transform-origin: center;
+}
+.g1 .stroke { stroke: var(--teal); transform: rotate(-90deg); }
+.g2 .stroke { stroke: var(--orange); transform: rotate(-90deg) scaleY(-1); }
+.splash-mark .fill { opacity: 0; mix-blend-mode: multiply; animation: fill-in 0.9s ease 0.9s forwards; }
+.g1 .fill { fill: var(--teal); }
+.g2 .fill { fill: var(--orange); }
+
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fill-in { to { opacity: 0.16; } }
+@keyframes mark-l { from { transform: translateX(-22px); filter: blur(4px); } to { transform: none; filter: none; } }
+@keyframes mark-r { from { transform: translateX(22px); filter: blur(4px); } to { transform: none; filter: none; } }
+
 .splash-title {
-  margin: 0; font-size: 22px; font-weight: 300; letter-spacing: 0.14em;
-  animation: splash-fade 0.8s ease 0.6s both;
+  margin: 0; font-size: 21px; font-weight: 200; letter-spacing: 0.16em; color: var(--ink);
+  animation: title-in 1s cubic-bezier(.2,.8,.2,1) 0.75s both;
 }
-@keyframes splash-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes title-in {
+  from { opacity: 0; letter-spacing: 0.5em; filter: blur(3px); }
+  to { opacity: 1; letter-spacing: 0.16em; filter: none; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .splash-rings i, .splash-title { animation: none; }
-  .splash-rings .r1 { transform: translateX(-17px); }
-  .splash-rings .r2 { transform: translateX(17px); }
+  .splash-mark g, .splash-mark .stroke, .splash-mark .fill, .splash-title { animation: none; }
+  .splash-mark .stroke { stroke-dashoffset: 0; }
+  .splash-mark .fill { opacity: 0.16; }
+  .splash-inner { transition: opacity 0.4s; }
+  #splash.hide .splash-inner { transform: none; filter: none; }
 }

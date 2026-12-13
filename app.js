@@ -13,9 +13,9 @@
     if (gone) return;
     gone = true;
     el.classList.add("hide");
-    setTimeout(() => el.remove(), 700);
+    setTimeout(() => el.remove(), 900);
   };
-  setTimeout(hide, 1800);
+  setTimeout(hide, 2200);
   el.addEventListener("click", hide);
 })();
 
