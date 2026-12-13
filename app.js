@@ -2,6 +2,23 @@
 // Elapsed time is recomputed as (now - date) on every render, so it is correct
 // whenever the app is opened, even after the phone was off.
 
+// Splash: shown when the app is opened fresh, not on reloads within the same session
+(function splash() {
+  const el = document.getElementById("splash");
+  if (!el) return;
+  if (sessionStorage.getItem("splashShown")) { el.remove(); return; }
+  sessionStorage.setItem("splashShown", "1");
+  let gone = false;
+  const hide = () => {
+    if (gone) return;
+    gone = true;
+    el.classList.add("hide");
+    setTimeout(() => el.remove(), 700);
+  };
+  setTimeout(hide, 1800);
+  el.addEventListener("click", hide);
+})();
+
 const STORAGE_KEY = "futari-no-hako:dates";
 const DEFAULTS = { met: "", decided: "" };
 

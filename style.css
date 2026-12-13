@@ -251,3 +251,30 @@ dialog input {
   .q-ja { font-size: 13px; line-height: 1.6; }
   .q-src { margin-top: 2px; }
 }
+
+/* Splash */
+#splash {
+  position: fixed; inset: 0; z-index: 30; background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  transition: opacity 0.6s ease;
+}
+#splash.hide { opacity: 0; pointer-events: none; }
+.splash-rings { position: relative; width: 150px; height: 84px; }
+.splash-rings i {
+  position: absolute; top: 0; left: 50%; width: 76px; height: 76px; margin-left: -38px;
+  border-radius: 50%; border: 4px solid; box-sizing: border-box;
+}
+.splash-rings .r1 { border-color: var(--teal); animation: ring-l 1s cubic-bezier(.2,.8,.2,1) both; }
+.splash-rings .r2 { border-color: var(--orange); animation: ring-r 1s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes ring-l { from { transform: translateX(-70px); opacity: 0; } to { transform: translateX(-17px); opacity: 1; } }
+@keyframes ring-r { from { transform: translateX(70px); opacity: 0; } to { transform: translateX(17px); opacity: 1; } }
+.splash-title {
+  margin: 0; font-size: 22px; font-weight: 300; letter-spacing: 0.14em;
+  animation: splash-fade 0.8s ease 0.6s both;
+}
+@keyframes splash-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .splash-rings i, .splash-title { animation: none; }
+  .splash-rings .r1 { transform: translateX(-17px); }
+  .splash-rings .r2 { transform: translateX(17px); }
+}
